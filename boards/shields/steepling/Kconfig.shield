@@ -1,0 +1,5 @@
+config SHIELD_STEEPLING_TRACKPAD
+    def_bool $(shields_list_contains,steepling_trackpad)
+
+config SHIELD_STEEPLING_TRACKBALL
+    def_bool $(shields_list_contains,steepling_trackball)

@@ -1,0 +1,10 @@
+file_format: "1"
+id: steepling
+name: steepling
+type: shield
+url: https://github.com/elekit-official/ZMK_Steepling
+requires: [seeeduino_xiao_ble]
+features:
+  - keys
+  - pointer
+  - studio

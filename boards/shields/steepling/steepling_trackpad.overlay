@@ -1,0 +1,59 @@
+#include "steepling.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+
+/{
+    glidepoint_listener: glidepoint_listener {
+        compatible = "zmk,input-listener";
+        status = "okay";
+        device = <&glidepoint>;
+        
+        /*スクロールレイヤーに入ったときの挙動*/
+        scroller {
+            layers = <5>;
+            input-processors = <&zip_xy_transform (INPUT_TRANSFORM_Y_INVERT) &zip_xy_scaler 1 12 &zip_xy_to_scroll_mapper>;
+        };
+    };
+};
+
+&pinctrl {
+    /* トラックパッドの配線設定 */
+    spi0_default: spi0_default {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 1, 13)>,
+                    <NRF_PSEL(SPIM_MOSI, 1, 15)>,
+                    <NRF_PSEL(SPIM_MISO, 1, 14)>;
+        };
+    };
+    spi0_sleep: spi0_sleep {
+        group1 {
+            psels = <NRF_PSEL(SPIM_SCK, 1, 13)>,
+                    <NRF_PSEL(SPIM_MOSI, 1, 15)>,
+                    <NRF_PSEL(SPIM_MISO, 1, 14)>;
+            low-power-enable;
+        };
+    };
+};
+
+&spi0 {
+    status = "okay";
+    compatible = "nordic,nrf-spim";
+    pinctrl-0 = <&spi0_default>;
+    pinctrl-1 = <&spi0_sleep>;
+    pinctrl-names = "default", "sleep";
+    cs-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
+
+    glidepoint: glidepoint@0 {
+        status = "okay";
+        compatible = "cirque,pinnacle";
+        reg = <0>;
+        spi-max-frequency = <500000>;
+        data-ready-gpios = <&gpio1 7 (GPIO_ACTIVE_HIGH)>;
+        /* Setting a higher sensitivity causes issues on bluetooth */
+        sensitivity = "2x";
+        swap-xy;
+        invert-y;
+        idle-packets-count = <0>;
+    };
+};

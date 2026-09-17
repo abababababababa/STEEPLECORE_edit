@@ -1,0 +1,73 @@
+#include <physical_layouts.dtsi>
+
+/ {
+    physical_layout0: physical_layout_0 {
+        compatible = "zmk,physical-layout";
+        display-name = "steepling";
+
+        kscan = <&kscan0>;
+        transform = <&default_transform0>;
+
+        keys = <
+            //                w   h    x    y   rot  rx  ry
+            // Row 0 (Top)
+            &key_physical_attrs 100 100 1100    0    0   0   0
+            &key_physical_attrs 100 100 1200    0    0   0   0
+            &key_physical_attrs 100 100 1300    0    0   0   0
+            &key_physical_attrs 100 100 1400    0    0   0   0
+
+            // Row 1
+            &key_physical_attrs 100 100    0  100    0   0   0
+            &key_physical_attrs 100 100  100  100    0   0   0
+            &key_physical_attrs 100 100  200  100    0   0   0
+            &key_physical_attrs 100 100  300  100    0   0   0
+            &key_physical_attrs 100 100  400  100    0   0   0
+            &key_physical_attrs 100 100  500  100    0   0   0
+            &key_physical_attrs 100 100  900  100    0   0   0
+            &key_physical_attrs 100 100 1000  100    0   0   0
+            &key_physical_attrs 100 100 1100  100    0   0   0
+            &key_physical_attrs 100 100 1200  100    0   0   0
+            &key_physical_attrs 100 100 1300  100    0   0   0
+            &key_physical_attrs 100 100 1400  100    0   0   0
+
+            // Row 2
+            &key_physical_attrs 125 100    0  200    0   0   0
+            &key_physical_attrs 100 100  125  200    0   0   0
+            &key_physical_attrs 100 100  225  200    0   0   0
+            &key_physical_attrs 100 100  325  200    0   0   0
+            &key_physical_attrs 100 100  425  200    0   0   0
+            &key_physical_attrs 100 100  525  200    0   0   0
+            &key_physical_attrs 100 100  925  200    0   0   0
+            &key_physical_attrs 100 100 1025  200    0   0   0
+            &key_physical_attrs 100 100 1125  200    0   0   0
+            &key_physical_attrs 100 100 1225  200    0   0   0
+            &key_physical_attrs 175 100 1325  200    0   0   0
+
+            // Row 3
+            &key_physical_attrs 175 100    0  300    0   0   0
+            &key_physical_attrs 100 100  175  300    0   0   0
+            &key_physical_attrs 100 100  275  300    0   0   0
+            &key_physical_attrs 100 100  375  300    0   0   0
+            &key_physical_attrs 100 100  475  300    0   0   0
+            &key_physical_attrs 100 100  575  300    0   0   0
+            &key_physical_attrs 100 100  975  300    0   0   0
+            &key_physical_attrs 100 100 1075  300    0   0   0
+            &key_physical_attrs 100 100 1175  300    0   0   0
+            &key_physical_attrs 100 100 1275  300    0   0   0
+            &key_physical_attrs 125 100 1375  300    0   0   0
+
+            // Row 4 (Bottom) - including former Row 3.5 keys
+            &key_physical_attrs 100 100  650  400    0   0   0
+            &key_physical_attrs 100 100  750  400    0   0   0
+            &key_physical_attrs 100 100  850  400    0   0   0
+            &key_physical_attrs 125 100    0  400    0   0   0
+            &key_physical_attrs 125 100  125  400    0   0   0
+            &key_physical_attrs 125 100  250  400    0   0   0
+            &key_physical_attrs 275 100  375  400    0   0   0
+            &key_physical_attrs 225 100  950  400    0   0   0
+            &key_physical_attrs 100 100 1175  400    0   0   0
+            &key_physical_attrs 100 100 1275  400    0   0   0
+            &key_physical_attrs 125 100 1375  400    0   0   0
+        >;
+    };
+};
