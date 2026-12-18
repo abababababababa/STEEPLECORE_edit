@@ -11,7 +11,7 @@
 #include <zmk/events/activity_state_changed.h>
 #include <zmk/events/position_state_changed.h>
 
-LOG_MODULE_REGISTER(steepling, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_REGISTER(steepling, LOG_LEVEL_INF);
 
 #define MODE_BALL 1
 #define MODE_PAD 2
