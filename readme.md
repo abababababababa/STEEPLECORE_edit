@@ -16,3 +16,13 @@
 | **最速販売(オフライン)** | [TOKYO KEYBOARD EXPO 2026](https://tkx.yushakobo.jp/tkx2026/) *(2026年9月23日開催)* |
 
 ---
+
+
+## 使用モジュール
+
+本ファームウェアは [ZMK](https://github.com/zmkfirmware/zmk) および以下のコミュニティモジュールを使用しています。
+
+- [zmk-rgbled-widget](https://github.com/caksoylar/zmk-rgbled-widget)（caksoylar、MIT）
+- [zmk-pmw3610-driver](https://github.com/badjeff/zmk-pmw3610-driver)（badjeff）
+
+各モジュールのライセンスは、それぞれのリポジトリをご確認ください。
