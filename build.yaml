@@ -3,7 +3,7 @@ include:
   - board: xiao_ble/nrf52840/zmk
     shield: steepling rgbled_adapter
     snippet: studio-rpc-usb-uart zmk-usb-logging
-    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_LOG_PROCESS_THREAD_STARTUP_DELAY_MS=5000
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_ZMK_LOG_LEVEL=3 -DCONFIG_LOG_BUFFER_SIZE=16384
     artifact-name: steeplecore
   - board: xiao_ble/nrf52840/zmk
     shield: settings_reset

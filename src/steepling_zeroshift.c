@@ -18,6 +18,7 @@ LOG_MODULE_REGISTER(steepling, CONFIG_ZMK_LOG_LEVEL);
 static uint8_t boot_mode;
 static uint8_t started_mode;
 static int save_retries;
+static int ready_retries;
 
 static int start_device(uint8_t mode) {
     const struct device *bus;
@@ -57,7 +58,8 @@ static void save_work_handler(struct k_work *work) {
     int err = zeroshift_profile(NULL, &state);
 
     if (err == -EAGAIN) {
-        if (++save_retries > 50) {
+        /* パッド初期化が長い場合がある */
+        if (++ready_retries > 600) {
             LOG_ERR("zeroshift not ready, give up");
             return;
         }
@@ -94,6 +96,21 @@ static void save_work_handler(struct k_work *work) {
     save_retries = 0;
     LOG_INF("mode %u saved", target);
 }
+
+static void status_work_handler(struct k_work *work) {
+    struct zeroshift_state state;
+    int err = zeroshift_profile(NULL, &state);
+
+    if (err != 0) {
+        LOG_INF("status boot=%u started=%u read err=%d", boot_mode,
+                started_mode, err);
+        return;
+    }
+    LOG_INF("status boot=%u saved=%u active=%u started=%u", boot_mode,
+            state.saved[0], state.active[0], started_mode);
+}
+
+static K_WORK_DELAYABLE_DEFINE(status_work, status_work_handler);
 
 bool zeroshift_mode_supported(size_t slot, uint8_t mode) {
     return slot == 0 && (mode == MODE_BALL || mode == MODE_PAD);
@@ -177,6 +194,7 @@ SYS_INIT(boot_key_scan, POST_KERNEL, 50);
 
 static int schedule_save(void) {
     k_work_schedule(&save_work, K_MSEC(500));
+    k_work_schedule(&status_work, K_SECONDS(15));
     return 0;
 }
 
@@ -196,4 +214,3 @@ static int on_activity(const zmk_event_t *eh) {
 
 ZMK_LISTENER(steepling_activity, on_activity);
 ZMK_SUBSCRIPTION(steepling_activity, zmk_activity_state_changed);
-
