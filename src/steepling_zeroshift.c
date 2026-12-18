@@ -17,6 +17,7 @@ LOG_MODULE_REGISTER(steepling, CONFIG_ZMK_LOG_LEVEL);
 
 static uint8_t boot_mode;
 static uint8_t started_mode;
+static int save_retries;
 
 static int start_device(uint8_t mode) {
     const struct device *bus;
@@ -56,6 +57,10 @@ static void save_work_handler(struct k_work *work) {
     int err = zeroshift_profile(NULL, &state);
 
     if (err == -EAGAIN) {
+        if (++save_retries > 50) {
+            LOG_ERR("zeroshift not ready, give up");
+            return;
+        }
         k_work_schedule(&save_work, K_MSEC(100));
         return;
     }
@@ -66,17 +71,28 @@ static void save_work_handler(struct k_work *work) {
     if (target == 0) {
         target = MODE_BALL;
     }
+    LOG_INF("mode boot=%u saved=%u active=%u target=%u", boot_mode,
+            state.saved[0], state.active[0], target);
     err = start_device(target);
     if (err != 0) {
         LOG_ERR("mode %u start failed: %d", target, err);
         return;
     }
-    if (state.saved[0] != target) {
-        err = zeroshift_profile(&target, &state);
-        if (err != 0) {
-            LOG_ERR("zeroshift save failed: %d", err);
-        }
+    if (state.saved[0] == target) {
+        LOG_INF("mode %u already saved", target);
+        return;
     }
+    err = zeroshift_profile(&target, &state);
+    if (err != 0) {
+        LOG_ERR("zeroshift save mode %u failed: %d (retry %d)", target, err,
+                save_retries);
+        if (++save_retries <= 10) {
+            k_work_schedule(&save_work, K_MSEC(500));
+        }
+        return;
+    }
+    save_retries = 0;
+    LOG_INF("mode %u saved", target);
 }
 
 bool zeroshift_mode_supported(size_t slot, uint8_t mode) {
@@ -90,6 +106,8 @@ int zeroshift_start_mode(size_t slot, uint8_t mode) {
     if (slot != 0) {
         return -EINVAL;
     }
+    LOG_INF("start_mode slot=%u saved=%u boot=%u target=%u", (unsigned)slot,
+            mode, boot_mode, target);
     err = start_device(target);
     if (err == 0 && target != mode) {
         k_work_schedule(&save_work, K_MSEC(100));
@@ -146,6 +164,7 @@ static int boot_key_scan(void) {
         held_ms += 10;
     }
     boot_mode = candidate;
+    LOG_INF("boot key mode=%u", candidate);
     /* 離すまで待つ。kscan開始前なので入力にはならない */
     while (candidate == MODE_BALL ? key_pressed(gpio1, 3, gpio0, 29)
                                   : key_pressed(gpio0, 9, gpio0, 5)) {
@@ -177,3 +196,4 @@ static int on_activity(const zmk_event_t *eh) {
 
 ZMK_LISTENER(steepling_activity, on_activity);
 ZMK_SUBSCRIPTION(steepling_activity, zmk_activity_state_changed);
+
