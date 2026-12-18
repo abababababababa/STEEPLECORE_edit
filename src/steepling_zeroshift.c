@@ -9,6 +9,7 @@
 #include <zmk/activity.h>
 #include <zmk/event_manager.h>
 #include <zmk/events/activity_state_changed.h>
+#include <zmk/events/position_state_changed.h>
 
 LOG_MODULE_REGISTER(steepling, CONFIG_ZMK_LOG_LEVEL);
 
@@ -19,6 +20,7 @@ static uint8_t boot_mode;
 static uint8_t started_mode;
 static int save_retries;
 static int ready_retries;
+static int32_t suppress_position = -1;
 
 static int start_device(uint8_t mode) {
     const struct device *bus;
@@ -132,6 +134,30 @@ int zeroshift_start_mode(size_t slot, uint8_t mode) {
     return err;
 }
 
+static void suppress_expiry_handler(struct k_work *work) {
+    suppress_position = -1;
+}
+
+static K_WORK_DELAYABLE_DEFINE(suppress_expiry, suppress_expiry_handler);
+
+/* 起動時に押していたキーを離すまで握り潰す */
+static int on_position(const zmk_event_t *eh) {
+    const struct zmk_position_state_changed *ev =
+        as_zmk_position_state_changed(eh);
+
+    if (ev == NULL || suppress_position < 0 ||
+        ev->position != (uint32_t)suppress_position) {
+        return ZMK_EV_EVENT_BUBBLE;
+    }
+    if (!ev->state) {
+        suppress_position = -1;
+    }
+    return ZMK_EV_EVENT_HANDLED;
+}
+
+ZMK_LISTENER(aaa_steepling_boot, on_position);
+ZMK_SUBSCRIPTION(aaa_steepling_boot, zmk_position_state_changed);
+
 /* B: row3/col5, P: row5/col3 */
 static bool key_pressed(const struct device *col_port, gpio_pin_t col,
                         const struct device *row_port, gpio_pin_t row) {
@@ -181,12 +207,8 @@ static int boot_key_scan(void) {
         held_ms += 10;
     }
     boot_mode = candidate;
+    suppress_position = candidate == MODE_BALL ? 32 : 14;
     LOG_INF("boot key mode=%u", candidate);
-    /* 離すまで待つ。kscan開始前なので入力にはならない */
-    while (candidate == MODE_BALL ? key_pressed(gpio1, 3, gpio0, 29)
-                                  : key_pressed(gpio0, 9, gpio0, 5)) {
-        k_msleep(10);
-    }
     return 0;
 }
 
@@ -195,6 +217,9 @@ SYS_INIT(boot_key_scan, POST_KERNEL, 50);
 static int schedule_save(void) {
     k_work_schedule(&save_work, K_MSEC(500));
     k_work_schedule(&status_work, K_SECONDS(15));
+    if (suppress_position >= 0) {
+        k_work_schedule(&suppress_expiry, K_SECONDS(15));
+    }
     return 0;
 }
 
