@@ -1,7 +1,7 @@
-if SHIELD_STEEPLING_TRACKPAD || SHIELD_STEEPLING_TRACKBALL
+if SHIELD_STEEPLING
 
 config ZMK_KEYBOARD_NAME
-    default "steeplecore"
+    default "STEEPLECORE"
 
 config ZMK_POINTING
     default y

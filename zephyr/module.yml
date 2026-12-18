@@ -1,4 +1,5 @@
 name: zmk-keyboard-steepling
 build:
+  cmake: .
   settings:
     board_root: .

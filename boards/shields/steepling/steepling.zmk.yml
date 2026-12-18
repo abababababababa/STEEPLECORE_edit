@@ -1,9 +1,9 @@
 file_format: "1"
 id: steepling
-name: steepling
+name: STEEPLECORE
 type: shield
-url: https://github.com/elekit-official/ZMK_Steepling
-requires: [seeeduino_xiao_ble]
+url: https://www.elekit.co.jp/product/TH-602
+requires: [seeed_xiao]
 features:
   - keys
   - pointer
